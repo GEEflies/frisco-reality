@@ -1,5 +1,8 @@
 # Duplicate listing images — root cause & fix (2026-07-24)
 
+> **Superseded in part (2026-12-07, journal 04):** the import no longer keeps photos UC stops sending, and it
+> clears enhanced copies. AI enhancement is gone; the site mirrors the UC export exactly.
+
 ## Symptom
 
 The listing [predame-2-izbovy-bezbarierovy-byt-v-seredi-meander-3469003414](https://www.frisco.sk/nehnutelnost/predame-2-izbovy-bezbarierovy-byt-v-seredi-meander-3469003414)

@@ -696,7 +696,7 @@ async function handleImages(listingId: string, images: Array<{ url: string; chan
         // one scrape is photo i on the next.
         const { data: existingImages, error: existingErr } = await supabase
             .from('listing_images')
-            .select('id, sort_order, original_url')
+            .select('id, sort_order, original_url, enhanced_url, upscaled_url')
             .eq('listing_id', listingId)
             .order('sort_order', { ascending: true });
         if (existingErr) {
@@ -705,30 +705,39 @@ async function handleImages(listingId: string, images: Array<{ url: string; chan
             return;
         }
 
+        // Only UC's own photos are synced. Photos uploaded by hand (e.g. the route map
+        // at sort_order 100 on listing 2846484767, stored on R2 under manual/) are not
+        // part of the export and must survive every import.
+        const isUcImage = (url: string | null) => !!url && url.includes('unitedclassifieds.sk/');
+        const ucImages = (existingImages || []).filter(img => isUcImage(img.original_url));
         const existingByPosition = new Map(
-            (existingImages || []).map(img => [img.sort_order, img])
+            ucImages.map(img => [img.sort_order, img])
         );
 
-        // NOTE: We intentionally do NOT delete images that UC no longer sends.
-        // Removing enhanced images wastes Gemini credits. If UC stops sending an
-        // image it just means the sort order for it won't be updated — it stays
-        // in the DB with its enhanced version intact. Manual cleanup can be done
-        // through the Supabase dashboard if needed.
+        // The site mirrors exactly what UC sends (fixed 2026-12-07, journal 04).
+        // AI enhancement was removed on 2026-10-26, so there is nothing left to protect:
+        //  - a photo UC sends at position i replaces whatever was there, and any old
+        //    enhanced/upscaled copy is cleared (the site prefers those over original_url,
+        //    so a leftover enhanced copy kept showing a photo the agent had replaced);
+        //  - rows at positions UC no longer sends are deleted (the agent removed photos).
+        // UC rotates image URLs on every export, so we cannot tell a re-sent photo from a
+        // new one; always taking UC's current URL is the only safe choice.
+        const desired = images.length;
 
-        // Upsert by position. AI enhancement was removed (2026-10-26), so images are
-        // stored as 'completed' straight away and nothing is queued.
         for (let i = 0; i < images.length; i++) {
             const img = images[i];
             const existing = existingByPosition.get(i);
 
             if (existing) {
-                // Refresh original_url to the newest signed URL (UC rotates them).
-                if (existing.original_url !== img.url) {
+                const stale = existing.original_url !== img.url
+                    || existing.enhanced_url !== null
+                    || existing.upscaled_url !== null;
+                if (stale) {
                     const { error: updateErr } = await supabase
                         .from('listing_images')
-                        .update({ original_url: img.url })
+                        .update({ original_url: img.url, enhanced_url: null, upscaled_url: null, enhancement_status: 'completed' })
                         .eq('id', existing.id);
-                    if (updateErr) console.error(`[UC] Failed to refresh original_url for image ${existing.id}:`, updateErr.message);
+                    if (updateErr) console.error(`[UC] Failed to update image ${existing.id}:`, updateErr.message);
                 }
             } else {
                 // New position (listing gained a photo).
@@ -746,6 +755,25 @@ async function handleImages(listingId: string, images: Array<{ url: string; chan
                     console.log(`[UC] New image added at position ${i}`);
                 }
             }
+        }
+
+        // Delete photos the agent removed. Guard: an empty list is ignored rather than
+        // wiping every photo, in case UC ever sends `images: []` on a partial update.
+        const removedIds = ucImages
+            .filter(img => img.sort_order >= desired)
+            .map(img => img.id);
+        if (desired > 0 && removedIds.length > 0) {
+            const { error: deleteErr } = await supabase
+                .from('listing_images')
+                .delete()
+                .in('id', removedIds);
+            if (deleteErr) {
+                console.error(`[UC] Failed to delete ${removedIds.length} removed images for listing ${listingId}:`, deleteErr.message);
+            } else {
+                console.log(`[UC] Deleted ${removedIds.length} images UC no longer sends (listing ${listingId})`);
+            }
+        } else if (desired === 0 && ucImages.length > 0) {
+            console.warn(`[UC] Empty images list for listing ${listingId}; kept ${ucImages.length} existing photos`);
         }
     } else {
         // New listing — insert all images
