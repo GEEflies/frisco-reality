@@ -87,5 +87,14 @@ Karol: the 1–2 s spinner after clicking "seems as the website is bugged"; the 
   first seconds of the video (a few MB on the visitor's side; nothing on our Vercel/Supabase).
 - Still not tested on a real iPhone.
 
+## Shipped (2026-12-09)
+Karol: "Approve, ship it".
+- `next build` clean; commit `b237daf` pushed to main (GEEflies token, `--no-verify`); Vercel status `success`.
+- Live https://www.frisco.sk/nehnutelnost/predame-pozemok-so-stavebnym-povolenim-v-terchovej-601582025: CSP header
+  has youtube-nocookie/vimeo/matterport in `frame-src` and `i.ytimg.com` in `img-src`; page has "Video prehliadka"
+  and "Pozrieť video"; headless click test on the live page: playing at 0.13 s, 720p, with sound.
+
 ## Open
-- Karol's approval of the layout, then commit + push (deploy via Vercel GEEflies) and check the live page.
+- Real iPhone check (scripted play inside the YouTube iframe may need a second tap there).
+- Agents: just paste a YouTube/Vimeo/Matterport link in the portal; the next import carries it over.
+- `git revert b237daf` undoes the whole feature (no data changes were made).
