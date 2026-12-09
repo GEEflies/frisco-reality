@@ -4,8 +4,16 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import listingImageLoader from '@/lib/imageLoader';
-import { MapPin, Heart, LucideIcon } from 'lucide-react';
+import { MapPin, Heart, Play, LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageProvider';
+
+/** Small "Video" badge for listing cards (bottom-left of the image; top-right holds the heart, bottom-right the watermark). */
+export const ListingVideoBadge = () => (
+    <span className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-1.5 bg-black/60 text-white rounded-full px-2.5 py-1 text-xs">
+        <Play className="w-3 h-3" fill="currentColor" />
+        Video
+    </span>
+);
 
 interface ListingCardProps {
     title: string;
@@ -19,6 +27,8 @@ interface ListingCardProps {
     }>;
     image?: string;
     showOverlay?: boolean;
+    /** Listing has a video / 3D tour */
+    hasVideo?: boolean;
     status: string;
     statusColor?: string;
     /** Detail page URL; rendered as a real <a href> for crawlability. */
@@ -34,6 +44,7 @@ export const ListingCard = ({
     features,
     image,
     showOverlay = false,
+    hasVideo = false,
     status,
     statusColor = "bg-navy",
     href,
@@ -94,6 +105,8 @@ export const ListingCard = ({
                         className={`w-5 h-5 transition-all duration-300 ${isLiked ? 'fill-pink-500 scale-110' : 'scale-100'}`}
                     />
                 </button>
+
+                {hasVideo && <ListingVideoBadge />}
 
                 {/* Hover Overlay with Text */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center">

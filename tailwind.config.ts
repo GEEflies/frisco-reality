@@ -130,6 +130,11 @@ export default {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        "play-ring": {
+          "0%": { transform: "scale(1)", opacity: "0.45" },
+          "60%": { opacity: "0.15" },
+          "100%": { transform: "scale(1.6)", opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -141,6 +146,7 @@ export default {
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
         float: "float 3s ease-in-out infinite",
         marquee: "marquee 50s linear infinite",
+        "play-ring": "play-ring 3.2s ease-out infinite",
       },
     },
   },

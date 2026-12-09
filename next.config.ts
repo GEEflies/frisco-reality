@@ -75,9 +75,9 @@ const nextConfig: NextConfig = {
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
               "worker-src 'self' blob:", // canvas-confetti renders in a blob: Web Worker
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: blob: https://*.supabase.co https://*.r2.dev https://img.unitedclassifieds.sk https://images.weserv.nl https://lh3.googleusercontent.com https://www.google-analytics.com https://tile.openstreetmap.org https://admin.realsoft.sk",
+              "img-src 'self' data: blob: https://*.supabase.co https://*.r2.dev https://img.unitedclassifieds.sk https://images.weserv.nl https://lh3.googleusercontent.com https://www.google-analytics.com https://tile.openstreetmap.org https://admin.realsoft.sk https://i.ytimg.com",
               "font-src 'self' https://fonts.gstatic.com",
-              "frame-src https://www.google.com https://maps.google.com https://www.openstreetmap.org",
+              "frame-src https://www.google.com https://maps.google.com https://www.openstreetmap.org https://www.youtube-nocookie.com https://player.vimeo.com https://my.matterport.com",
               "connect-src 'self' https://*.supabase.co https://places.googleapis.com https://api.resend.com https://www.google-analytics.com",
               "media-src 'self' https://*.supabase.co blob:",
               "object-src 'none'",

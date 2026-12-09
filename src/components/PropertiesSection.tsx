@@ -14,6 +14,7 @@ import type { Listing, ListingFilters } from '@/api/types';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { localePath } from '@/i18n/types';
 import { useNavLoading } from '@/components/RouteLoadingIndicator';
+import { hasPlayableMedia } from '@/lib/listingMedia';
 
 /**
  * Applies ?category= / ?type= from the URL to the filters (same logic as before, moved
@@ -549,6 +550,7 @@ export const PropertiesSection = () => {
                       description={getLocalizedDescription(listing, language) || undefined}
                       image={image ?? undefined}
                       showOverlay={primaryImg ? shouldShowOverlay(primaryImg) : false}
+                      hasVideo={hasPlayableMedia(listing.medias)}
                       status={status.label}
                       statusColor={status.color}
                       features={features}

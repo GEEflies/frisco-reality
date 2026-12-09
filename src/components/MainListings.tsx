@@ -12,6 +12,8 @@ import { formatArea, formatPriceWithUnit, getLocalizedTitle } from '@/api/mappin
 import { buildWeservUrl } from '@/lib/imageLoader';
 import { useNavLoading } from '@/components/RouteLoadingIndicator';
 import type { ListingWithImages } from '@/api/types';
+import { ListingVideoBadge } from '@/components/ListingCard';
+import { hasPlayableMedia } from '@/lib/listingMedia';
 
 function getStatusMeta(listing: ListingWithImages, language: 'sk' | 'en' | 'de') {
   if (listing.status === 3) {
@@ -116,6 +118,7 @@ function ListingCard({ listing, language, onClick }: { listing: ListingWithImage
             {detailLabel}
           </span>
         </div>
+        {hasPlayableMedia(listing.medias) && <ListingVideoBadge />}
         <span className={`absolute top-4 left-4 ${status.color} text-white px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider shadow-sm z-20`}>
           {status.label}
         </span>

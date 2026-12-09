@@ -27,6 +27,7 @@ import {
     Search,
     Key,
     Globe,
+    Play,
 } from 'lucide-react';
 import { DE, GB, SK } from 'country-flag-icons/react/3x2';
 import Image from 'next/image';
@@ -35,6 +36,8 @@ import { Footer } from '@/components/Footer';
 import { useListing, useAgent } from '@/hooks/useListings';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
+import { ListingVideo, PRELOAD_EVENT } from './ListingVideo';
+import { parseListingMedia } from '@/lib/listingMedia';
 import {
     getLocalizedCategoryLabel,
     getLocalizedTransactionLabel,
@@ -189,6 +192,8 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
             yearBuilt: 'Rok výstavby',
             heatingPrefix: 'Kúrenie: ',
             description: 'Popis',
+            tour3d: '3D prehliadka',
+            watchVideo: 'Pozrieť video',
             equipment: 'Vybavenie',
             additionalInfo: 'Ďalšie informácie',
             category: 'Kategória',
@@ -237,6 +242,8 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
             yearBuilt: 'Year built',
             heatingPrefix: 'Heating: ',
             description: 'Description',
+            tour3d: '3D tour',
+            watchVideo: 'Watch video',
             equipment: 'Amenities',
             additionalInfo: 'Additional information',
             category: 'Category',
@@ -285,6 +292,8 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
             yearBuilt: 'Baujahr',
             heatingPrefix: 'Heizung: ',
             description: 'Beschreibung',
+            tour3d: '3D-Rundgang',
+            watchVideo: 'Video ansehen',
             equipment: 'Ausstattung',
             additionalInfo: 'Weitere Informationen',
             category: 'Kategorie',
@@ -308,6 +317,7 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [showLightbox, setShowLightbox] = useState(false);
     const [showAllPhotos, setShowAllPhotos] = useState(false);
+    const [videoPlaySignal, setVideoPlaySignal] = useState(0);
     const [isPonukaHovered, setIsPonukaHovered] = useState(false);
     const [agentPhotoError, setAgentPhotoError] = useState(false);
     const [isLanguageOpen, setIsLanguageOpen] = useState(false);
@@ -514,6 +524,31 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
     totalImages.current = images.length;
 
     const currentImage = images[currentImageIndex] || '';
+
+    const mediaItems = parseListingMedia(listing.medias);
+    const playableMedia = mediaItems.filter(m => m.kind !== 'link');
+    const only3dMedia = playableMedia.length > 0 && playableMedia.every(m => m.kind === 'matterport');
+    const videoPill = playableMedia.length > 0 ? (
+        <button
+            type="button"
+            onClick={(e) => {
+                e.stopPropagation();
+                setVideoPlaySignal(n => n + 1);
+                document.getElementById('video')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }}
+            onPointerEnter={() => window.dispatchEvent(new Event(PRELOAD_EVENT))}
+            onTouchStart={() => window.dispatchEvent(new Event(PRELOAD_EVENT))}
+            className="group absolute left-3 bottom-4 md:left-6 md:bottom-6 z-20 flex items-center gap-2 md:gap-3 bg-white rounded-full pl-1.5 pr-3 py-1.5 md:pl-2 md:pr-6 md:py-2 shadow-lg md:shadow-2xl md:shadow-black/30 text-xs md:text-base font-semibold text-navy transition-transform duration-300 hover:scale-105"
+        >
+            <span className="relative w-7 h-7 md:w-12 md:h-12 rounded-full bg-accent-red text-white flex items-center justify-center flex-shrink-0">
+                {/* One soft pulse ring */}
+                <span aria-hidden className="absolute inset-0 rounded-full bg-accent-red motion-safe:animate-play-ring" />
+                <Play className="relative w-3 h-3 md:w-5 md:h-5 translate-x-[8%] transition-transform duration-300 group-hover:scale-110" fill="currentColor" />
+            </span>
+            <span className="md:hidden">{only3dMedia ? copy.tour3d : 'Video'}</span>
+            <span className="hidden md:inline">{only3dMedia ? copy.tour3d : copy.watchVideo}</span>
+        </button>
+    ) : null;
 
     // Format price
     const isRent = listing.action === 3;
@@ -806,6 +841,7 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
                                 showOverlay={overlayUrls.has(images[0])}
                                 className="object-cover hover:scale-[1.03] duration-900 ease-smooth-zoom"
                             />
+                            {videoPill}
                         </div>
 
                         {/* Smaller Images */}
@@ -876,6 +912,8 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
                             );
                         })}
 
+                        {videoPill}
+
                         {/* Mobile Navigation */}
                         {images.length > 1 && (
                             <>
@@ -944,6 +982,11 @@ const PropertyDetailContent = ({ id }: PropertyDetailProps) => {
                                 </div>
                             ))}
                         </div>
+
+                        {/* Video / 3D tour */}
+                        {mediaItems.length > 0 && (
+                            <ListingVideo items={mediaItems} autoplaySignal={videoPlaySignal} />
+                        )}
 
                         {/* Description */}
                         {listing.description && (
